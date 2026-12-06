@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Пример: Студия 25 кв.м",
+    "data": {
+      "walls": [
+        { "id": 1, "x1": 100, "y1": 100, "x2": 600, "y2": 100, "thickness": 15 },
+        { "id": 2, "x1": 600, "y1": 100, "x2": 600, "y2": 500, "thickness": 15 },
+        { "id": 3, "x1": 600, "y1": 500, "x2": 100, "y2": 500, "thickness": 15 },
+        { "id": 4, "x1": 100, "y1": 500, "x2": 100, "y2": 100, "thickness": 15 }
+      ],
+      "doors": [{ "id": 5, "wallId": 3, "distFromStart": 250, "width": 80, "hingeAtStart": true, "swingLeft": true }],
+      "windows": [{ "id": 6, "wallId": 1, "distFromStart": 250, "width": 150, "height": 140, "sillHeight": 80 }],
+      "furniture": [
+        { "id": 7, "type": "sofa1", "x": 300, "y": 200, "w": 200, "d": 90, "height": 85, "elevation": 0, "rotation": 0, "color": "#8ab4f8" }
+      ],
+      "wallHeight": 250,
+      "_uid": 8
+    }
+  }
+]
