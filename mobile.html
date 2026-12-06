@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>VibeRoom</title>
   
-  <!-- PWA Манифест и иконка -->
+  <!-- PWA Манифест -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4dabf7">
   
-  <!-- Настройки для iOS (Safari) -->
+  <!-- Настройки для iOS (Safari) чтобы убрать адресную строку -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VibeRoom">
@@ -38,6 +38,7 @@
       <div id="mobile-canvas-2d"><canvas id="canvas-mobile"></canvas></div>
       <div id="mobile-canvas-3d"></div>
       
+      <!-- AR Камера -->
       <div id="mobile-ar-container" class="hidden">
         <video id="ar-video" autoplay playsinline></video>
         <canvas id="ar-overlay"></canvas>
@@ -47,6 +48,7 @@
       </div>
     </main>
 
+    <!-- Инструменты -->
     <div id="mobile-toolbar" class="mobile-toolbar">
       <button class="tool-btn active" data-tool="select">↖</button>
       <button class="tool-btn" data-tool="wall">▬</button>
@@ -56,12 +58,14 @@
       <button class="tool-btn" id="btn-open-ar" style="color:var(--primary-app)">📷</button>
     </div>
 
+    <!-- Нижнее меню -->
     <nav class="mobile-bottom-nav">
       <button class="nav-btn active" id="nav-2d">2D-План</button>
       <button class="nav-btn" id="nav-3d">3D-Вид</button>
       <button class="nav-btn" id="nav-menu">Свойства</button>
     </nav>
 
+    <!-- Выдвижная панель -->
     <div id="mobile-bottom-sheet" class="bottom-sheet">
       <div class="sheet-handle" id="sheet-close"></div>
       <div id="sheet-content"></div>
@@ -69,8 +73,9 @@
   </div>
 
   <script src="js/mobile-app.js"></script>
+  
+  <!-- Регистрация Service Worker для работы в офлайн-режиме -->
   <script>
-    // Регистрация Service Worker для работы в офлайн-режиме
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
