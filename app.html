@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактор | Floor Planner Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="app-body">
+
+  <!-- Левая панель -->
+  <aside id="sidebar">
+    <div class="header-editor">
+      <button id="btn-back" class="icon-btn" title="К проектам">←</button>
+      <input type="text" id="project-name" value="Новый проект" class="project-title-input">
+      <button id="btn-save" class="icon-btn" title="Сохранить">💾</button>
+    </div>
+    
+    <div class="scroll">
+      <div class="section-title">Инструменты</div>
+      <div class="tools-grid">
+        <button class="tool-btn active" data-tool="select" title="Выбор">↖</button>
+        <button class="tool-btn" data-tool="wall" title="Стена">▬</button>
+        <button class="tool-btn" data-tool="door" title="Дверь">🚪</button>
+        <button class="tool-btn" data-tool="window" title="Окно">🪟</button>
+      </div>
+
+      <div class="section-title flex-between">
+        <span>Библиотека</span>
+        <button id="btn-add-item" class="btn-text">+ Свой</button>
+      </div>
+      <div id="library-container"></div>
+
+      <div class="section-title">Параметры</div>
+      <div class="setting-row">
+        <label>Высота стен</label>
+        <div class="input-wrap"><input type="number" id="wall-height" value="250" min="100" max="500"><span>см</span></div>
+      </div>
+      <div class="setting-row">
+        <label>Толщина</label>
+        <div class="input-wrap"><input type="number" id="wall-thickness" value="15" min="5" max="50"><span>см</span></div>
+      </div>
+      <div class="setting-row">
+        <label>Размеры</label>
+        <input type="checkbox" id="toggle-dims" checked>
+      </div>
+
+      <div class="section-title">Проект</div>
+      <button class="action-btn" id="btn-export">⬇ Скачать JSON</button>
+      <label class="action-btn">⬆ Загрузить JSON<input type="file" id="file-import" hidden></label>
+      <button class="action-btn" id="btn-public">🌐 База проектов</button>
+    </div>
+  </aside>
+
+  <!-- Основная зона -->
+  <main>
+    <div id="top-actions" class="floating-top-right">
+      <div class="view-toggle">
+        <button id="btn-2d" class="active">2D</button>
+        <button id="btn-3d">3D</button>
+      </div>
+      <button id="btn-cutaway" class="floating-btn" style="display:none;">✂️ Срез</button>
+    </div>
+
+    <div id="canvas-2d-container">
+      <canvas id="canvas"></canvas>
+    </div>
+    <div id="canvas-3d-container"></div>
+    
+    <div id="status-bar"></div>
+  </main>
+
+  <!-- Правая панель -->
+  <aside id="props-panel">
+    <div class="panel-header">Свойства</div>
+    <div id="props-body" class="panel-scroll">
+      <p class="empty-state">Выберите объект на плане</p>
+    </div>
+  </aside>
+
+  <!-- Модальные окна -->
+  <div id="modal-lib" class="modal">
+    <div class="modal-content">
+      <h3>Добавить предмет</h3>
+      <input type="text" id="item-name" placeholder="Название" class="modal-input">
+      <select id="item-cat" class="modal-input">
+        <option value="custom">Свои предметы</option>
+      </select>
+      <div class="grid-2">
+        <input type="number" id="item-w" placeholder="Ширина (см)" class="modal-input">
+        <input type="number" id="item-d" placeholder="Глубина (см)" class="modal-input">
+        <input type="number" id="item-h" placeholder="Высота (см)" class="modal-input">
+        <input type="number" id="item-elev" placeholder="От пола (см)" class="modal-input" value="0">
+      </div>
+      <select id="item-mount" class="modal-input">
+        <option value="floor">На полу</option>
+        <option value="wall">На стене</option>
+        <option value="ceiling">На потолке</option>
+      </select>
+      <input type="color" id="item-color" value="#adb5bd" class="modal-input" style="height:40px;">
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="document.getElementById('modal-lib').classList.remove('active')">Отмена</button>
+        <button class="btn-primary" id="btn-save-item">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-public" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <h3>База публичных проектов</h3>
+      <div id="public-projects-list" class="public-list"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="document.getElementById('modal-public').classList.remove('active')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
