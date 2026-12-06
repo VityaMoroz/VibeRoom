@@ -21,8 +21,18 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('toRegister').onclick = () => setAuthMode(true);
   document.getElementById('toLogin').onclick = () => setAuthMode(false);
 
+  // Генерируем стабильный ID на основе email
   function loginUser(name, email) {
-    currentUser = { name, email, id: 'u_' + Date.now() };
+    let users = JSON.parse(localStorage.getItem('fp_users') || '{}');
+    let hash = 0;
+    for (let i = 0; i < email.length; i++) hash = ((hash << 5) - hash) + email.charCodeAt(i);
+    hash = Math.abs(hash).toString(16);
+
+    if (!users[email]) {
+      users[email] = { id: 'u_' + hash, name: name || 'Пользователь', email: email };
+      localStorage.setItem('fp_users', JSON.stringify(users));
+    }
+    currentUser = users[email];
     localStorage.setItem('fp_currentUser', JSON.stringify(currentUser));
     showDashboard();
   }
@@ -31,9 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const login = document.getElementById('loginUsername').value;
     if (!login) return alert('Введите Email');
-    let users = JSON.parse(localStorage.getItem('fp_users') || '{}');
-    if (users[login]) loginUser(users[login].name, login);
-    else loginUser('Пользователь', login);
+    loginUser('Пользователь', login);
   };
 
   document.getElementById('registerForm').onsubmit = (e) => {
@@ -41,9 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const name = document.getElementById('regUsername').value || 'Пользователь';
     const email = document.getElementById('regEmail').value;
     if (!email) return alert('Введите Email');
-    let users = JSON.parse(localStorage.getItem('fp_users') || '{}');
-    users[email] = { name, email };
-    localStorage.setItem('fp_users', JSON.stringify(users));
     loginUser(name, email);
   };
 
@@ -60,13 +65,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let projects = JSON.parse(localStorage.getItem('fp_projects_' + currentUser.id) || '[]');
     
     if (projects.length === 0) {
-      grid.innerHTML = '<p style="color: var(--muted); font-size: 16px;">У вас пока нет проектов.</p>';
+      grid.innerHTML = '<p style="color: var(--muted); font-size: 16px;">У вас пока нет проектов. Создайте первый!</p>';
       return;
     }
 
     projects.sort((a, b) => b.lastModified - a.lastModified).forEach(p => {
       const card = document.createElement('div');
-      card.style.cssText = 'background: white; border: 1px solid var(--border-app); border-radius: 12px; padding: 24px; cursor: pointer; transition: 0.2s; position: relative;';
+      card.style.cssText = 'background: white; border: 1px solid var(--border-app); border-radius: 12px; padding: 24px; cursor: pointer; transition: 0.2s; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.05);';
       card.onmouseover = () => card.style.borderColor = 'var(--primary-app)';
       card.onmouseout = () => card.style.borderColor = 'var(--border-app)';
       
