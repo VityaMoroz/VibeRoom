@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VibeRoom Mobile</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4dabf7">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="mobile-body">
+  <div id="mobile-app">
+    <header class="mobile-header">
+      <button id="btn-back-mobile" class="icon-btn">←</button>
+      <input type="text" id="project-name-mobile" value="Проект" class="mobile-title-input">
+      <button id="btn-save-mobile" class="icon-btn">💾</button>
+    </header>
+
+    <main id="mobile-main">
+      <div id="mobile-canvas-2d"><canvas id="canvas-mobile"></canvas></div>
+      <div id="mobile-canvas-3d"></div>
+      
+      <div id="mobile-ar-container" class="hidden">
+        <video id="ar-video" autoplay playsinline></video>
+        <canvas id="ar-overlay"></canvas>
+        <div id="ar-minimap-container"><canvas id="ar-minimap"></canvas></div>
+        <div id="ar-hint">Наведите камеру на угол комнаты и нажмите на экран</div>
+        <div class="ar-controls"><button id="btn-ar-finish" class="ar-btn primary">Готово</button></div>
+      </div>
+    </main>
+
+    <div id="mobile-toolbar" class="mobile-toolbar">
+      <button class="tool-btn active" data-tool="select">↖</button>
+      <button class="tool-btn" data-tool="wall">▬</button>
+      <button class="tool-btn" data-tool="door">🚪</button>
+      <button class="tool-btn" data-tool="window">🪟</button>
+      <button class="tool-btn" id="btn-open-library">🛋</button>
+      <button class="tool-btn" id="btn-open-ar" style="color:var(--primary-app)">📷</button>
+    </div>
+
+    <nav class="mobile-bottom-nav">
+      <button class="nav-btn active" id="nav-2d">2D-План</button>
+      <button class="nav-btn" id="nav-3d">3D-Вид</button>
+      <button class="nav-btn" id="nav-menu">Свойства</button>
+    </nav>
+
+    <div id="mobile-bottom-sheet" class="bottom-sheet">
+      <div class="sheet-handle" id="sheet-close"></div>
+      <div id="sheet-content"></div>
+    </div>
+  </div>
+
+  <script src="js/mobile-app.js"></script>
+</body>
+</html>
