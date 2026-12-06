@@ -10,7 +10,6 @@
 </head>
 <body class="app-body">
   <script>
-    // АВТО-ТРИГГЕР: Если зашли с телефона, перенаправляем на мобильную версию
     if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
       const id = new URLSearchParams(window.location.search).get('id');
       if (id) window.location.href = 'mobile.html?id=' + id;
@@ -34,7 +33,7 @@
       </div>
 
       <div class="section-title flex-between">
-        <span>Библиотека VibeRoom</span>
+        <span>Библиотека</span>
         <button id="btn-add-item" class="btn-text">+ Свой</button>
       </div>
       <div id="library-container"></div>
@@ -62,7 +61,6 @@
     <div id="canvas-2d-container"><canvas id="canvas"></canvas></div>
     <div id="canvas-3d-container"></div>
     
-    <!-- Кнопки действий снизу справа -->
     <div class="floating-bottom-right">
       <button id="btn-undo" class="floating-btn" disabled title="Отменить">↶</button>
       <button id="btn-redo" class="floating-btn" disabled title="Повторить">↷</button>
@@ -79,11 +77,10 @@
     </div>
   </aside>
 
-  <!-- Модалки -->
   <div id="modal-lib" class="modal">
     <div class="modal-content">
       <h3>Добавить предмет</h3>
-      <input type="text" id="item-name" placeholder="Название" class="modal-input">
+      <input type="text" id="item-name" placeholder="Название" class="modal-input" value="Мой предмет">
       <div class="grid-2">
         <input type="number" id="item-w" placeholder="Ширина (см)" class="modal-input" value="100">
         <input type="number" id="item-d" placeholder="Глубина (см)" class="modal-input" value="100">
