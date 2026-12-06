@@ -4,18 +4,264 @@
       "id": "living",
       "name": "Гостиная",
       "subcategories": [
-        { "id": "sofas", "name": "Диваны", "items": [
-          { "id": "sofa1", "name": "Диван прямой", "w": 200, "d": 90, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" }
-        ]}
+        {
+          "id": "sofas",
+          "name": "Диваны и кресла",
+          "items": [
+            { "id": "sofa_str", "name": "Диван прямой", "w": 200, "d": 90, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" },
+            { "id": "sofa_corner", "name": "Диван угловой", "w": 280, "d": 180, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" },
+            { "id": "sofa_mod", "name": "Диван модульный", "w": 320, "d": 100, "height": 80, "elevation": 0, "color": "#74c0fc", "mount": "floor" },
+            { "id": "armchair_std", "name": "Кресло", "w": 85, "d": 90, "height": 80, "elevation": 0, "color": "#f0c987", "mount": "floor" },
+            { "id": "armchair_egg", "name": "Кресло-яйцо", "w": 90, "d": 90, "height": 120, "elevation": 0, "color": "#fab005", "mount": "floor" },
+            { "id": "pouf", "name": "Пуф", "w": 50, "d": 50, "height": 40, "elevation": 0, "color": "#ffc078", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "tables",
+          "name": "Столы и ТВ-зоны",
+          "items": [
+            { "id": "coffee_table", "name": "Журнальный столик", "w": 120, "d": 60, "height": 45, "elevation": 0, "color": "#e8b888", "mount": "floor" },
+            { "id": "coffee_table_round", "name": "Столик круглый", "w": 80, "d": 80, "height": 50, "elevation": 0, "color": "#e8b888", "mount": "floor" },
+            { "id": "tv_stand", "name": "Тумба под ТВ", "w": 180, "d": 45, "height": 50, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "tv_wall_unit", "name": "Стенка под ТВ", "w": 250, "d": 40, "height": 200, "elevation": 0, "color": "#a89b8c", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "storage",
+          "name": "Хранение",
+          "items": [
+            { "id": "shelving", "name": "Стеллаж", "w": 100, "d": 35, "height": 200, "elevation": 0, "color": "#ced4da", "mount": "floor" },
+            { "id": "bookshelf", "name": "Книжный шкаф", "w": 120, "d": 40, "height": 220, "elevation": 0, "color": "#adb5bd", "mount": "floor" },
+            { "id": "sideboard", "name": "Сервант", "w": 160, "d": 45, "height": 85, "elevation": 0, "color": "#a89b8c", "mount": "floor" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Спальня",
+      "subcategories": [
+        {
+          "id": "beds",
+          "name": "Кровати",
+          "items": [
+            { "id": "bed_single", "name": "Кровать односпальная", "w": 90, "d": 200, "height": 60, "elevation": 0, "color": "#c9a0dc", "mount": "floor" },
+            { "id": "bed_double", "name": "Кровать двуспальная", "w": 160, "d": 200, "height": 60, "elevation": 0, "color": "#c9a0dc", "mount": "floor" },
+            { "id": "bed_king", "name": "Кровать King Size", "w": 200, "d": 210, "height": 60, "elevation": 0, "color": "#c9a0dc", "mount": "floor" },
+            { "id": "bed_bunk", "name": "Кровать двухъярусная", "w": 100, "d": 200, "height": 180, "elevation": 0, "color": "#b197fc", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "bedroom_storage",
+          "name": "Шкафы и комоды",
+          "items": [
+            { "id": "wardrobe_2d", "name": "Шкаф 2-х дверный", "w": 100, "d": 60, "height": 240, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "wardrobe_3d", "name": "Шкаф 3-х дверный", "w": 150, "d": 60, "height": 240, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "wardrobe_slide", "name": "Шкаф-купе", "w": 200, "d": 65, "height": 250, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "wardrobe_corner", "name": "Шкаф угловой", "w": 120, "d": 120, "height": 220, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "dresser", "name": "Комод", "w": 120, "d": 50, "height": 85, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "nightstand", "name": "Тумба прикроватная", "w": 45, "d": 40, "height": 55, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "makeup_table", "name": "Туалетный столик", "w": 100, "d": 45, "height": 75, "elevation": 0, "color": "#e8b888", "mount": "floor" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Кухня",
+      "subcategories": [
+        {
+          "id": "kitchen_sets",
+          "name": "Гарнитуры и столы",
+          "items": [
+            { "id": "kitchen_lower", "name": "Нижние шкафы", "w": 200, "d": 60, "height": 85, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "kitchen_upper", "name": "Верхние шкафы", "w": 200, "d": 35, "height": 70, "elevation": 150, "color": "#a89b8c", "mount": "wall" },
+            { "id": "kitchen_island", "name": "Остров", "w": 180, "d": 90, "height": 90, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "dining_table", "name": "Обеденный стол", "w": 160, "d": 90, "height": 75, "elevation": 0, "color": "#e8b888", "mount": "floor" },
+            { "id": "bar_stool", "name": "Барный стул", "w": 40, "d": 40, "height": 75, "elevation": 0, "color": "#f0c987", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "kitchen_appliances",
+          "name": "Техника",
+          "items": [
+            { "id": "fridge_std", "name": "Холодильник", "w": 70, "d": 70, "height": 180, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "fridge_side", "name": "Side-by-Side", "w": 90, "d": 75, "height": 180, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "stove", "name": "Плита", "w": 60, "d": 60, "height": 85, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "oven", "name": "Духовка", "w": 60, "d": 60, "height": 60, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "dishwasher", "name": "Посудомойка", "w": 60, "d": 60, "height": 85, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "microwave", "name": "Микроволновка", "w": 50, "d": 40, "height": 30, "elevation": 150, "color": "#e9ecef", "mount": "wall" },
+            { "id": "extractor", "name": "Вытяжка", "w": 60, "d": 50, "height": 20, "elevation": 170, "color": "#e9ecef", "mount": "wall" }
+          ]
+        }
       ]
     },
     {
       "id": "bathroom",
-      "name": "Ванная",
+      "name": "Ванная и Туалет",
       "subcategories": [
-        { "id": "plumbing", "name": "Сантехника", "items": [
-          { "id": "bath1", "name": "Ванна", "w": 170, "d": 75, "height": 55, "elevation": 0, "color": "#e9ecef", "mount": "floor" }
-        ]}
+        {
+          "id": "plumbing",
+          "name": "Сантехника",
+          "items": [
+            { "id": "bathtub_std", "name": "Ванна", "w": 170, "d": 75, "height": 55, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "bathtub_corner", "name": "Ванна угловая", "w": 150, "d": 150, "height": 55, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "shower_cabin", "name": "Душевая кабина", "w": 90, "d": 90, "height": 200, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "toilet", "name": "Унитаз", "w": 40, "d": 60, "height": 75, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "bidet", "name": "Биде", "w": 40, "d": 60, "height": 40, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
+            { "id": "sink_wall", "name": "Раковина настенная", "w": 60, "d": 45, "height": 20, "elevation": 85, "color": "#e9ecef", "mount": "wall" },
+            { "id": "sink_cabinet", "name": "Тумба с раковиной", "w": 80, "d": 50, "height": 85, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "washing_machine", "name": "Стиральная машина", "w": 60, "d": 60, "height": 85, "elevation": 0, "color": "#e9ecef", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "bathroom_storage",
+          "name": "Мебель и Аксессуары",
+          "items": [
+            { "id": "mirror", "name": "Зеркало", "w": 60, "d": 3, "height": 80, "elevation": 120, "color": "#e0e0e0", "mount": "wall" },
+            { "id": "bath_cabinet", "name": "Шкафчик", "w": 60, "d": 25, "height": 70, "elevation": 100, "color": "#8ab4f8", "mount": "wall" },
+            { "id": "towel_rail", "name": "Полотенцесушитель", "w": 50, "d": 10, "height": 80, "elevation": 100, "color": "#ffffff", "mount": "wall" },
+            { "id": "heated_towel", "name": "Полотенцесушитель (вода)", "w": 60, "d": 15, "height": 80, "elevation": 100, "color": "#ffffff", "mount": "wall" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallway",
+      "name": "Прихожая",
+      "subcategories": [
+        {
+          "id": "hallway_furniture",
+          "name": "Мебель",
+          "items": [
+            { "id": "shoe_cabinet", "name": "Обувница", "w": 80, "d": 35, "height": 100, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "wardrobe_hall", "name": "Шкаф для верхней одежды", "w": 100, "d": 60, "height": 240, "elevation": 0, "color": "#a89b8c", "mount": "floor" },
+            { "id": "coat_rack", "name": "Вешалка", "w": 60, "d": 20, "height": 170, "elevation": 0, "color": "#ced4da", "mount": "wall" },
+            { "id": "bench_hall", "name": "Скамья", "w": 80, "d": 40, "height": 45, "elevation": 0, "color": "#e8b888", "mount": "floor" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Кабинет",
+      "subcategories": [
+        {
+          "id": "office_furniture",
+          "name": "Рабочее место",
+          "items": [
+            { "id": "desk_std", "name": "Стол рабочий", "w": 140, "d": 70, "height": 75, "elevation": 0, "color": "#e8b888", "mount": "floor" },
+            { "id": "desk_corner", "name": "Стол угловой", "w": 160, "d": 160, "height": 75, "elevation": 0, "color": "#e8b888", "mount": "floor" },
+            { "id": "office_chair", "name": "Кресло офисное", "w": 65, "d": 65, "height": 120, "elevation": 0, "color": "#495057", "mount": "floor" },
+            { "id": "bookcase_office", "name": "Стеллаж", "w": 80, "d": 35, "height": 200, "elevation": 0, "color": "#ced4da", "mount": "floor" },
+            { "id": "safe", "name": "Сейф", "w": 50, "d": 45, "height": 60, "elevation": 0, "color": "#343a40", "mount": "floor" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lighting",
+      "name": "Освещение",
+      "subcategories": [
+        {
+          "id": "ceiling_lights",
+          "name": "Потолочные",
+          "items": [
+            { "id": "chandelier_std", "name": "Люстра", "w": 60, "d": 60, "height": 40, "elevation": 230, "color": "#ffd43b", "mount": "ceiling" },
+            { "id": "spot_light", "name": "Точечный светильник", "w": 10, "d": 10, "height": 5, "elevation": 245, "color": "#ffffff", "mount": "ceiling" },
+            { "id": "pendant_light", "name": "Подвесной светильник", "w": 30, "d": 30, "height": 50, "elevation": 200, "color": "#ffd43b", "mount": "ceiling" }
+          ]
+        },
+        {
+          "id": "wall_lights",
+          "name": "Настенные",
+          "items": [
+            { "id": "sconce", "name": "Бра", "w": 20, "d": 15, "height": 25, "elevation": 150, "color": "#ffd43b", "mount": "wall" },
+            { "id": "wall_lamp", "name": "Настенный светильник", "w": 15, "d": 10, "height": 30, "elevation": 120, "color": "#ffd43b", "mount": "wall" }
+          ]
+        },
+        {
+          "id": "floor_lights",
+          "name": "Напольные и настольные",
+          "items": [
+            { "id": "floor_lamp", "name": "Торшер", "w": 30, "d": 30, "height": 150, "elevation": 0, "color": "#ffd43b", "mount": "floor" },
+            { "id": "table_lamp", "name": "Настольная лампа", "w": 20, "d": 20, "height": 40, "elevation": 75, "color": "#ffd43b", "mount": "wall" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electronics",
+      "name": "Электроника",
+      "subcategories": [
+        {
+          "id": "tv",
+          "name": "ТВ и Аудио",
+          "items": [
+            { "id": "tv_42", "name": "Телевизор 42\"", "w": 95, "d": 8, "height": 55, "elevation": 100, "color": "#343a40", "mount": "wall" },
+            { "id": "tv_55", "name": "Телевизор 55\"", "w": 123, "d": 8, "height": 71, "elevation": 100, "color": "#343a40", "mount": "wall" },
+            { "id": "tv_65", "name": "Телевизор 65\"", "w": 145, "d": 8, "height": 83, "elevation": 100, "color": "#343a40", "mount": "wall" },
+            { "id": "soundbar", "name": "Саундбар", "w": 90, "d": 10, "height": 15, "elevation": 90, "color": "#212529", "mount": "wall" },
+            { "id": "speaker_floor", "name": "Колонка напольная", "w": 30, "d": 30, "height": 100, "elevation": 0, "color": "#212529", "mount": "floor" }
+          ]
+        },
+        {
+          "id": "computers",
+          "name": "Компьютеры",
+          "items": [
+            { "id": "monitor", "name": "Монитор", "w": 60, "d": 15, "height": 40, "elevation": 75, "color": "#212529", "mount": "wall" },
+            { "id": "pc_desk", "name": "Системный блок", "w": 20, "d": 45, "height": 45, "elevation": 15, "color": "#495057", "mount": "floor" },
+            { "id": "laptop", "name": "Ноутбук", "w": 35, "d": 25, "height": 2, "elevation": 75, "color": "#adb5bd", "mount": "wall" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrical",
+      "name": "Электрика и Климат",
+      "subcategories": [
+        {
+          "id": "sockets",
+          "name": "Розетки и Выключатели",
+          "items": [
+            { "id": "socket", "name": "Розетка", "w": 8, "d": 4, "height": 8, "elevation": 30, "color": "#e9ecef", "mount": "wall" },
+            { "id": "switch", "name": "Выключатель", "w": 8, "d": 4, "height": 8, "elevation": 90, "color": "#e9ecef", "mount": "wall" }
+          ]
+        },
+        {
+          "id": "climate",
+          "name": "Климат",
+          "items": [
+            { "id": "radiator", "name": "Радиатор", "w": 80, "d": 15, "height": 50, "elevation": 10, "color": "#e9ecef", "mount": "wall" },
+            { "id": "ac_unit", "name": "Кондиционер", "w": 90, "d": 25, "height": 30, "elevation": 220, "color": "#e9ecef", "mount": "wall" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decor",
+      "name": "Декор и Шторы",
+      "subcategories": [
+        {
+          "id": "textiles",
+          "name": "Текстиль",
+          "items": [
+            { "id": "rug_small", "name": "Ковер малый", "w": 150, "d": 100, "height": 2, "elevation": 0, "color": "#c9a0dc", "mount": "floor" },
+            { "id": "rug_large", "name": "Ковер большой", "w": 250, "d": 300, "height": 2, "elevation": 0, "color": "#c9a0dc", "mount": "floor" },
+            { "id": "curtains", "name": "Шторы", "w": 200, "d": 10, "height": 250, "elevation": 0, "color": "#f8f9fa", "mount": "wall" },
+            { "id": "blinds", "name": "Жалюзи", "w": 120, "d": 5, "height": 150, "elevation": 100, "color": "#e9ecef", "mount": "wall" }
+          ]
+        },
+        {
+          "id": "accessories",
+          "name": "Аксессуары",
+          "items": [
+            { "id": "plant_small", "name": "Растение малое", "w": 30, "d": 30, "height": 40, "elevation": 0, "color": "#40c057", "mount": "floor" },
+            { "id": "plant_large", "name": "Растение большое", "w": 60, "d": 60, "height": 150, "elevation": 0, "color": "#40c057", "mount": "floor" },
+            { "id": "painting", "name": "Картина", "w": 80, "d": 3, "height": 60, "elevation": 140, "color": "#fab005", "mount": "wall" },
+            { "id": "clock", "name": "Часы настенные", "w": 30, "d": 3, "height": 30, "elevation": 160, "color": "#343a40", "mount": "wall" }
+          ]
+        }
       ]
     }
   ]
