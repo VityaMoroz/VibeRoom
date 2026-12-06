@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Редактор | Floor Planner Pro</title>
+  <title>VibeRoom | Редактор</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body class="app-body">
 
-  <!-- Левая панель -->
   <aside id="sidebar">
     <div class="header-editor">
       <button id="btn-back" class="icon-btn" title="К проектам">←</button>
@@ -29,7 +27,7 @@
       </div>
 
       <div class="section-title flex-between">
-        <span>Библиотека</span>
+        <span>Библиотека VibeRoom</span>
         <button id="btn-add-item" class="btn-text">+ Свой</button>
       </div>
       <div id="library-container"></div>
@@ -55,7 +53,6 @@
     </div>
   </aside>
 
-  <!-- Основная зона -->
   <main>
     <div id="top-actions" class="floating-top-right">
       <div class="view-toggle">
@@ -73,7 +70,6 @@
     <div id="status-bar"></div>
   </main>
 
-  <!-- Правая панель -->
   <aside id="props-panel">
     <div class="panel-header">Свойства</div>
     <div id="props-body" class="panel-scroll">
@@ -81,14 +77,12 @@
     </div>
   </aside>
 
-  <!-- Модальные окна -->
+  <!-- Модалки оставляем без изменений (они работают) -->
   <div id="modal-lib" class="modal">
     <div class="modal-content">
       <h3>Добавить предмет</h3>
       <input type="text" id="item-name" placeholder="Название" class="modal-input">
-      <select id="item-cat" class="modal-input">
-        <option value="custom">Свои предметы</option>
-      </select>
+      <select id="item-cat" class="modal-input"><option value="custom">Свои предметы</option></select>
       <div class="grid-2">
         <input type="number" id="item-w" placeholder="Ширина (см)" class="modal-input">
         <input type="number" id="item-d" placeholder="Глубина (см)" class="modal-input">
