@@ -9,6 +9,13 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body class="app-body">
+  <script>
+    // АВТО-ТРИГГЕР: Если зашли с телефона, перенаправляем на мобильную версию
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (id) window.location.href = 'mobile.html?id=' + id;
+    }
+  </script>
 
   <aside id="sidebar">
     <div class="header-editor">
@@ -33,23 +40,13 @@
       <div id="library-container"></div>
 
       <div class="section-title">Параметры</div>
-      <div class="setting-row">
-        <label>Высота стен</label>
-        <div class="input-wrap"><input type="number" id="wall-height" value="250" min="100" max="500"><span>см</span></div>
-      </div>
-      <div class="setting-row">
-        <label>Толщина</label>
-        <div class="input-wrap"><input type="number" id="wall-thickness" value="15" min="5" max="50"><span>см</span></div>
-      </div>
-      <div class="setting-row">
-        <label>Размеры</label>
-        <input type="checkbox" id="toggle-dims" checked>
-      </div>
+      <div class="setting-row"><label>Высота стен</label><div class="input-wrap"><input type="number" id="wall-height" value="250"><span>см</span></div></div>
+      <div class="setting-row"><label>Толщина</label><div class="input-wrap"><input type="number" id="wall-thickness" value="15"><span>см</span></div></div>
+      <div class="setting-row"><label>Размеры</label><input type="checkbox" id="toggle-dims" checked></div>
 
       <div class="section-title">Проект</div>
       <button class="action-btn" id="btn-export">⬇ Скачать JSON</button>
       <label class="action-btn">⬆ Загрузить JSON<input type="file" id="file-import" hidden></label>
-      <button class="action-btn" id="btn-public">🌐 База проектов</button>
     </div>
   </aside>
 
@@ -62,11 +59,16 @@
       <button id="btn-cutaway" class="floating-btn" style="display:none;">✂️ Срез</button>
     </div>
 
-    <div id="canvas-2d-container">
-      <canvas id="canvas"></canvas>
-    </div>
+    <div id="canvas-2d-container"><canvas id="canvas"></canvas></div>
     <div id="canvas-3d-container"></div>
     
+    <!-- Кнопки действий снизу справа -->
+    <div class="floating-bottom-right">
+      <button id="btn-undo" class="floating-btn" disabled title="Отменить">↶</button>
+      <button id="btn-redo" class="floating-btn" disabled title="Повторить">↷</button>
+      <button id="btn-delete" class="floating-btn" style="color: var(--danger);" title="Удалить">🗑</button>
+    </div>
+
     <div id="status-bar"></div>
   </main>
 
@@ -77,37 +79,21 @@
     </div>
   </aside>
 
-  <!-- Модалки оставляем без изменений (они работают) -->
+  <!-- Модалки -->
   <div id="modal-lib" class="modal">
     <div class="modal-content">
       <h3>Добавить предмет</h3>
       <input type="text" id="item-name" placeholder="Название" class="modal-input">
-      <select id="item-cat" class="modal-input"><option value="custom">Свои предметы</option></select>
       <div class="grid-2">
-        <input type="number" id="item-w" placeholder="Ширина (см)" class="modal-input">
-        <input type="number" id="item-d" placeholder="Глубина (см)" class="modal-input">
-        <input type="number" id="item-h" placeholder="Высота (см)" class="modal-input">
+        <input type="number" id="item-w" placeholder="Ширина (см)" class="modal-input" value="100">
+        <input type="number" id="item-d" placeholder="Глубина (см)" class="modal-input" value="100">
+        <input type="number" id="item-h" placeholder="Высота (см)" class="modal-input" value="100">
         <input type="number" id="item-elev" placeholder="От пола (см)" class="modal-input" value="0">
       </div>
-      <select id="item-mount" class="modal-input">
-        <option value="floor">На полу</option>
-        <option value="wall">На стене</option>
-        <option value="ceiling">На потолке</option>
-      </select>
       <input type="color" id="item-color" value="#adb5bd" class="modal-input" style="height:40px;">
       <div class="modal-actions">
         <button class="btn-secondary" onclick="document.getElementById('modal-lib').classList.remove('active')">Отмена</button>
         <button class="btn-primary" id="btn-save-item">Сохранить</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-public" class="modal">
-    <div class="modal-content" style="max-width: 600px;">
-      <h3>База публичных проектов</h3>
-      <div id="public-projects-list" class="public-list"></div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="document.getElementById('modal-public').classList.remove('active')">Закрыть</button>
       </div>
     </div>
   </div>
