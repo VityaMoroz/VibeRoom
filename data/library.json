@@ -5,30 +5,16 @@
       "name": "Гостиная",
       "subcategories": [
         { "id": "sofas", "name": "Диваны", "items": [
-          { "id": "sofa1", "name": "Диван прямой", "w": 200, "d": 90, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" },
-          { "id": "sofa2", "name": "Диван угловой", "w": 280, "d": 180, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" }
-        ]},
-        { "id": "tables", "name": "Столы", "items": [
-          { "id": "table1", "name": "Журнальный столик", "w": 120, "d": 60, "height": 45, "elevation": 0, "color": "#e8b888", "mount": "floor" }
+          { "id": "sofa1", "name": "Диван прямой", "w": 200, "d": 90, "height": 85, "elevation": 0, "color": "#8ab4f8", "mount": "floor" }
         ]}
       ]
     },
     {
       "id": "bathroom",
-      "name": "Ванная и Туалет",
+      "name": "Ванная",
       "subcategories": [
         { "id": "plumbing", "name": "Сантехника", "items": [
-          { "id": "bath1", "name": "Ванна", "w": 170, "d": 75, "height": 55, "elevation": 0, "color": "#e9ecef", "mount": "floor" },
-          { "id": "toilet1", "name": "Унитаз", "w": 40, "d": 60, "height": 75, "elevation": 0, "color": "#e9ecef", "mount": "floor" }
-        ]}
-      ]
-    },
-    {
-      "id": "electronics",
-      "name": "Электроника",
-      "subcategories": [
-        { "id": "tv", "name": "Телевизоры", "items": [
-          { "id": "tv1", "name": "Телевизор 55\"", "w": 123, "d": 8, "height": 71, "elevation": 100, "color": "#343a40", "mount": "wall" }
+          { "id": "bath1", "name": "Ванна", "w": 170, "d": 75, "height": 55, "elevation": 0, "color": "#e9ecef", "mount": "floor" }
         ]}
       ]
     }
