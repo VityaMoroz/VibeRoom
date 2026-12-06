@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css" media="screen and (max-width: 768px)">
 </head>
 <body class="auth-body">
 
-  <!-- ЭКРАН АВТОРИЗАЦИИ -->
   <div id="screen-auth" class="border-shell" style="display: none;">
     <main class="auth-card" id="authCard">
       <div class="curved-shape" aria-hidden="true"></div>
@@ -21,46 +21,40 @@
         <h1 class="form-title">VibeRoom</h1>
         <form id="loginForm">
           <div class="input-box">
-            <input type="text" id="loginUsername" name="username" placeholder=" " required autocomplete="username">
+            <input type="text" id="loginUsername" name="username" placeholder=" " required>
             <label for="loginUsername">Email или Телефон</label>
           </div>
           <div class="input-box">
-            <input type="password" id="loginPassword" name="password" placeholder=" " required autocomplete="current-password">
+            <input type="password" id="loginPassword" name="password" placeholder=" " required>
             <label for="loginPassword">Пароль</label>
           </div>
           <button type="submit" class="btn-submit">Войти</button>
-          <p class="switch-row">
-            Нет аккаунта?
-            <button type="button" class="switch-btn" id="toRegister">Регистрация</button>
-          </p>
+          <p class="switch-row">Нет аккаунта? <button type="button" class="switch-btn" id="toRegister">Регистрация</button></p>
         </form>
       </section>
 
-      <aside class="info-content login" aria-hidden="false">
+      <aside class="info-content login">
         <h2 class="gold-heading">С возвращением<br><em>в VibeRoom</em></h2>
         <p class="info-copy">Войдите, чтобы продолжить проектирование вашего идеального пространства.</p>
       </aside>
 
-      <section class="form-box register" aria-label="Create account" inert>
+      <section class="form-box register" inert>
         <h1 class="form-title">VibeRoom</h1>
         <form id="registerForm">
           <div class="input-box">
-            <input type="text" id="regUsername" name="username" placeholder=" " required autocomplete="username">
+            <input type="text" id="regUsername" name="username" placeholder=" " required>
             <label for="regUsername">Ваше имя</label>
           </div>
           <div class="input-box">
-            <input type="email" id="regEmail" name="email" placeholder=" " required autocomplete="email">
+            <input type="email" id="regEmail" name="email" placeholder=" " required>
             <label for="regEmail">Email или Телефон</label>
           </div>
           <div class="input-box">
-            <input type="password" id="regPassword" name="password" placeholder=" " required autocomplete="new-password">
+            <input type="password" id="regPassword" name="password" placeholder=" " required>
             <label for="regPassword">Пароль</label>
           </div>
           <button type="submit" class="btn-submit">Создать аккаунт</button>
-          <p class="switch-row">
-            Уже есть аккаунт?
-            <button type="button" class="switch-btn" id="toLogin">Войти</button>
-          </p>
+          <p class="switch-row">Уже есть аккаунт? <button type="button" class="switch-btn" id="toLogin">Войти</button></p>
         </form>
       </section>
 
@@ -71,23 +65,20 @@
     </main>
   </div>
 
-  <!-- ЭКРАН МОИ ПРОЕКТЫ -->
   <div id="screen-dashboard" style="display: none; width: 100%; max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid var(--border-app); padding-bottom: 20px;">
-      <h1 style="font-family: 'Playfair Display'; font-size: 36px; color: var(--emerald-950);">VibeRoom: Мои проекты</h1>
+      <h1 style="font-family: 'Playfair Display'; font-size: 36px; color: var(--emerald-950);">VibeRoom: Проекты</h1>
       <div style="display: flex; align-items: center; gap: 20px;">
         <span id="user-name-display" style="font-weight: 600; color: var(--muted);">Пользователь</span>
-        <button id="btn-logout" class="btn-submit" style="width: auto; padding: 0 24px; height: 40px;">Выйти</button>
+        <button id="btn-logout" class="btn-submit" style="width: auto; padding: 0 24px; height: 40px; margin-top:0;">Выйти</button>
       </div>
     </div>
     
     <div style="margin-bottom: 30px;">
-      <button id="btn-create-project" class="btn-submit" style="width: auto; padding: 0 30px; height: 48px; font-size: 15px;">+ Создать новый проект</button>
+      <button id="btn-create-project" class="btn-submit" style="width: auto; padding: 0 30px; height: 48px; font-size: 15px; margin-top:0;">+ Создать новый проект</button>
     </div>
 
-    <div id="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
-      <!-- Карточки проектов -->
-    </div>
+    <div id="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;"></div>
   </div>
 
   <script src="js/auth.js"></script>
