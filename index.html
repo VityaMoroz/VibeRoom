@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VibeRoom | Вход</title>
+  <title>VibeRoom | Мои проекты</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
@@ -73,11 +73,23 @@
       </div>
     </div>
     
-    <div style="margin-bottom: 30px;">
+    <div style="margin-bottom: 30px; display: flex; gap: 15px;">
       <button id="btn-create-project" class="btn-submit" style="width: auto; padding: 0 30px; height: 48px; font-size: 15px; margin-top:0;">+ Создать новый проект</button>
+      <button id="btn-open-db" class="btn-submit" style="width: auto; padding: 0 30px; height: 48px; font-size: 15px; margin-top:0; background:#e6fcf5; color:#087f5b; border-color:#96f2d7;">🌐 База проектов</button>
     </div>
 
     <div id="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;"></div>
+  </div>
+
+  <!-- МОДАЛКА БАЗЫ ПРОЕКТОВ -->
+  <div id="modal-db" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+      <h3 style="margin-bottom: 16px;">База публичных проектов</h3>
+      <div id="db-list" style="display: grid; grid-template-columns: 1fr; gap: 10px; max-height: 60vh; overflow-y: auto; margin-bottom: 20px;"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="document.getElementById('modal-db').classList.remove('active')">Закрыть</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/auth.js"></script>
