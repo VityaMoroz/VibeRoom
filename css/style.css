@@ -105,11 +105,16 @@ main { flex: 1; position: relative; display: flex; flex-direction: column; backg
 .view-toggle { display: flex; background: var(--surface-app); border-radius: 8px; box-shadow: var(--shadow-app); overflow: hidden; border: 1px solid var(--border-app); }
 .view-toggle button { padding: 8px 16px; border: none; background: transparent; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--text-muted-app); }
 .view-toggle button.active { background: var(--primary-app); color: #fff; }
-.floating-btn { background: var(--surface-app); border: 1px solid var(--border-app); padding: 8px 12px; border-radius: 8px; box-shadow: var(--shadow-app); font-weight: 500; cursor: pointer; font-size: 16px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.floating-btn { background: var(--surface-app); border: 1px solid var(--border-app); padding: 8px 12px; border-radius: 8px; box-shadow: var(--shadow-app); font-weight: 500; cursor: pointer; font-size: 16px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
 .floating-btn.active { background: var(--primary-app); color: #fff; border-color: var(--primary-app); }
 .floating-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Подсветка кнопки удаления при выборе */
+#btn-delete:not(:disabled) { background: #ffe3e3; border-color: #ffc9c9; color: var(--danger); }
+#btn-delete:not(:disabled):hover { background: #ffc9c9; }
 
-#status-bar { position: absolute; bottom: 16px; left: 16px; background: rgba(33,37,41,0.9); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; z-index: 100; }
+#status-bar { position: absolute; bottom: 16px; left: 16px; background: rgba(33,37,41,0.9); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; z-index: 100; display: flex; gap: 15px; }
+#status-bar .total-area { color: #74c0fc; font-weight: 600; }
+
 .panel-header { padding: 16px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--border-app); }
 .panel-scroll { flex: 1; overflow-y: auto; padding: 16px; }
 .empty-state { color: var(--text-muted-app); font-size: 13px; text-align: center; margin-top: 40px; }
