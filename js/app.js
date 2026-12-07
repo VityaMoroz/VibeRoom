@@ -23,8 +23,10 @@ const GRID = 20, SNAP_PX = 15, VERTEX_TOL = 10;
 // Three.js объекты
 const three = { 
     scene: null, camera: null, renderer: null, controls: null, 
-    group: null, clipPlane: null, isCutaway: true,
-    animatedDoors: [] // Массив для анимации
+    group: null, clipPlane: null, isCutaway: false,
+    animatedDoors: [], floorPlane: null,
+    isDragging3D: false, draggedObj3D: null,
+    clickStart: null
 };
 let raycaster, mouse3D;
 
@@ -109,7 +111,12 @@ function setupUI() {
         btn.onclick = () => {
             document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            tool = btn.dataset.tool; wallChain = null; render();
+            tool = btn.dataset.tool; 
+            wallChain = null; 
+            selected = null;
+            document.getElementById('btn-delete').disabled = true;
+            refreshProperties(); 
+            render();
         };
     });
 
@@ -122,17 +129,35 @@ function setupUI() {
         const id = selected.id;
         state.walls = state.walls.filter(w => w.id !== id); state.doors = state.doors.filter(d => d.id !== id);
         state.windows = state.windows.filter(w => w.id !== id); state.furniture = state.furniture.filter(f => f.id !== id);
-        selected = null; commit(); refreshProperties(); render();
+        selected = null; 
+        document.getElementById('btn-delete').disabled = true;
+        commit(); refreshProperties(); render();
     });
 
     bind('btn-2d', 'onclick', () => switchMode('2d'));
     bind('btn-3d', 'onclick', () => switchMode('3d'));
-    bind('btn-cutaway', 'onclick', (e) => { three.isCutaway = !three.isCutaway; e.target.classList.toggle('active', three.isCutaway); if(three.scene) update3DScene(); });
+    
+    bind('btn-cutaway', 'onclick', (e) => { 
+        three.isCutaway = !three.isCutaway; 
+        e.target.classList.toggle('active', three.isCutaway); 
+        if(three.scene) update3DScene(); 
+    });
+
     bind('wall-height', 'oninput', (e) => { state.wallHeight = parseInt(e.target.value) || 250; render(); if (view.mode==='3d') update3DScene(); });
     bind('wall-thickness', 'oninput', (e) => { defaultWallThk = parseInt(e.target.value) || 15; });
     bind('toggle-dims', 'onchange', (e) => { showDims = e.target.checked; render(); });
     bind('btn-back', 'onclick', () => { saveProject(); window.location.href = 'index.html'; });
     bind('btn-save', 'onclick', () => { saveProject(); alert('Проект сохранен!'); });
+
+    bind('btn-publish', 'onclick', () => {
+        if(confirm('Опубликовать проект в общую базу? Другие пользователи смогут его скачать.')) {
+            saveProject();
+            let publicProjects = JSON.parse(localStorage.getItem('fp_public_projects') || '[]');
+            publicProjects.push({ id: 'pub_' + Date.now(), name: state.name, data: state, author: currentUser.name });
+            localStorage.setItem('fp_public_projects', JSON.stringify(publicProjects));
+            alert('Проект успешно опубликован!');
+        }
+    });
 
     bind('btn-add-item', 'onclick', () => { const m = document.getElementById('modal-lib'); if(m) m.classList.add('active'); });
     bind('btn-save-item', 'onclick', () => {
@@ -173,10 +198,43 @@ function setupUI() {
         URL.revokeObjectURL(a.href);
     });
 
+    window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault(); if(!document.getElementById('btn-delete').disabled) document.getElementById('btn-delete').click();
+        } else if (e.key.toLowerCase() === 'r' || e.key.toLowerCase() === 'к') {
+            if (selected && selected.type === 'furniture') {
+                const f = state.furniture.find(x => x.id === selected.id);
+                if (f) { 
+                    f.rotation += (e.shiftKey ? -1 : 1) * Math.PI / 12; 
+                    render(); commit(); 
+                    if(view.mode==='3d') update3DScene(); 
+                }
+            }
+        } else if (e.key.startsWith('Arrow') && selected) {
+            e.preventDefault();
+            const step = e.shiftKey ? GRID * 5 : GRID;
+            let dx = 0, dy = 0;
+            if (e.key === 'ArrowUp') dy = -step;
+            if (e.key === 'ArrowDown') dy = step;
+            if (e.key === 'ArrowLeft') dx = -step;
+            if (e.key === 'ArrowRight') dx = step;
+
+            if (selected.type === 'furniture') {
+                const f = state.furniture.find(x => x.id === selected.id); if(f) { f.x += dx; f.y += dy; }
+            } else if (selected.type === 'wall') {
+                const w = state.walls.find(x => x.id === selected.id); if(w) { w.x1 += dx; w.y1 += dy; w.x2 += dx; w.y2 += dy; }
+            }
+            render(); if(view.mode==='3d') update3DScene();
+            clearTimeout(window._arrowTimer); window._arrowTimer = setTimeout(commit, 500);
+        }
+    });
+
     window.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         if (wallChain) { wallChain = null; render(); }
-        else if (selected) { selected = null; refreshProperties(); render(); }
+        else if (selected) { selected = null; document.getElementById('btn-delete').disabled = true; refreshProperties(); render(); }
     });
 }
 
@@ -239,6 +297,7 @@ function renderLibrary() {
                     document.querySelectorAll('.lib-item').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     tool = { type: 'furniture', data: item };
+                    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
                 };
                 subContent.appendChild(btn);
             });
@@ -258,6 +317,59 @@ const screenToWorld = (sx, sy) => ({ x: (sx - view.panX) / view.zoom, y: (sy - v
 function distToSegment(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy; if (l2 === 0) return Math.hypot(px - x1, py - y1); let t = ((px - x1) * dx + (py - y1) * dy) / l2; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); }
 function findSnapTarget(wx, wy) { const tol = SNAP_PX / view.zoom; let best = null, bestDist = tol; for (const w of state.walls) { for (const p of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) { const d = Math.hypot(wx - p.x, wy - p.y); if (d < bestDist) { bestDist = d; best = { x: p.x, y: p.y, isVertex: true }; } } } if (!best) best = { x: snapGrid(wx), y: snapGrid(wy), isVertex: false }; return best; }
 function computeWallEnd(start, cursor) { if (cursor.isVertex) return { x: cursor.x, y: cursor.y, isSnapped: true }; const dx = cursor.x - start.x, dy = cursor.y - start.y; const len = Math.hypot(dx, dy); if (len < 3) return { x: snapGrid(cursor.x), y: snapGrid(cursor.y), isSnapped: false }; let ang = Math.atan2(dy, dx); const snappedLen = Math.max(5, Math.round(len / 5) * 5); return { x: Math.round(start.x + Math.cos(ang) * snappedLen), y: Math.round(start.y + Math.sin(ang) * snappedLen), isSnapped: false }; }
+
+function findRooms() {
+    const verts = [], adj = [];
+    function getVert(x, y) {
+        for (let i = 0; i < verts.length; i++) if (Math.hypot(verts[i].x - x, verts[i].y - y) < VERTEX_TOL) return i;
+        verts.push({ x, y }); adj.push([]);
+        return verts.length - 1;
+    }
+    const edgeSet = new Set();
+    for (const w of state.walls) {
+        if (Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < 1) continue;
+        const i = getVert(w.x1, w.y1), j = getVert(w.x2, w.y2);
+        if (i === j) continue;
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (edgeSet.has(key)) continue;
+        edgeSet.add(key);
+        adj[i].push({ to: j, wallId: w.id }); adj[j].push({ to: i, wallId: w.id });
+    }
+    for (let i = 0; i < adj.length; i++) {
+        for (const e of adj[i]) e.angle = Math.atan2(verts[e.to].y - verts[i].y, verts[e.to].x - verts[i].x);
+        adj[i].sort((a, b) => a.angle - b.angle);
+    }
+    const visited = new Set(), faces = [];
+    for (let i = 0; i < adj.length; i++) {
+        for (const e of adj[i]) {
+            const startKey = `${i}-${e.to}`;
+            if (visited.has(startKey)) continue;
+            const face = [];
+            let curFrom = i, curTo = e.to, ok = true, guard = 0;
+            while (guard++ < 5000) {
+                visited.add(`${curFrom}-${curTo}`); face.push(curFrom);
+                const edgesAtTo = adj[curTo];
+                let backIdx = -1;
+                for (let k = 0; k < edgesAtTo.length; k++) if (edgesAtTo[k].to === curFrom) { backIdx = k; break; }
+                if (backIdx === -1) { ok = false; break; }
+                const n = edgesAtTo.length, nextIdx = (backIdx - 1 + n) % n;
+                curFrom = curTo; curTo = edgesAtTo[nextIdx].to;
+                if (curFrom === i && curTo === e.to) break;
+            }
+            if (!ok || face.length < 3) continue;
+            const pts = face.map(idx => ({ x: verts[idx].x, y: verts[idx].y }));
+            let area = 0;
+            for (let k = 0, j = pts.length - 1; k < pts.length; j = k++) area += pts[j].x * pts[k].y - pts[k].x * pts[j].y;
+            area = area / 2;
+            if (area > 100) {
+                const cx = pts.reduce((sum, p) => sum + p.x, 0) / pts.length;
+                const cy = pts.reduce((sum, p) => sum + p.y, 0) / pts.length;
+                faces.push({ points: pts, areaM2: area / 10000, center: {x: cx, y: cy} });
+            }
+        }
+    }
+    return faces;
+}
 
 function drawDimSegment(p1, p2, meters, color, perpDir) {
     const s1 = { x: p1.x * view.zoom + view.panX, y: p1.y * view.zoom + view.panY };
@@ -291,7 +403,22 @@ function render() {
     const minor = GRID * view.zoom;
     if (minor >= 4) { const sx = ((view.panX % minor) + minor) % minor, sy = ((view.panY % minor) + minor) % minor; ctx.strokeStyle = '#e9ecef'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = sx; x < W; x += minor) { ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, H); } for (let y = sy; y < H; y += minor) { ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(W, Math.round(y) + .5); } ctx.stroke(); }
 
-    // Стены
+    const rooms = findRooms();
+    let totalArea = 0;
+    rooms.forEach(r => {
+        totalArea += r.areaM2;
+        ctx.beginPath();
+        ctx.moveTo(r.points[0].x * view.zoom + view.panX, r.points[0].y * view.zoom + view.panY);
+        for (let i = 1; i < r.points.length; i++) ctx.lineTo(r.points[i].x * view.zoom + view.panX, r.points[i].y * view.zoom + view.panY);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(138,180,248,0.1)'; ctx.fill();
+        
+        if (showDims) {
+            ctx.fillStyle = '#1c7ed6'; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(r.areaM2.toFixed(2) + ' м²', r.center.x * view.zoom + view.panX, r.center.y * view.zoom + view.panY);
+        }
+    });
+
     state.walls.forEach(w => {
         const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1); if (len < 1) return;
         const isSel = selected && selected.type === 'wall' && selected.id === w.id;
@@ -302,13 +429,12 @@ function render() {
         segs.forEach(seg => { ctx.beginPath(); ctx.moveTo((w.x1 + ux * seg[0]) * view.zoom + view.panX, (w.y1 + uy * seg[0]) * view.zoom + view.panY); ctx.lineTo((w.x1 + ux * seg[1]) * view.zoom + view.panX, (w.y1 + uy * seg[1]) * view.zoom + view.panY); ctx.stroke(); });
     });
 
-    // Двери (Исправленная 2D логика)
+    // ДВЕРИ 2D (Исправлена математика дуги, всегда ровно 90 градусов)
     state.doors.forEach(d => {
         const w = state.walls.find(x => x.id === d.wallId); if(!w) return;
         const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
         const ux = (w.x2 - w.x1) / len, uy = (w.y2 - w.y1) / len;
         
-        // 1. Находим координату петли (H) и закрытого косяка (C)
         const hSign = d.hingeAtStart ? -1 : 1;
         const hingeDist = d.distFromStart + hSign * (d.width / 2);
         const hx = w.x1 + ux * hingeDist;
@@ -318,33 +444,52 @@ function render() {
         const cx = w.x1 + ux * closedDist;
         const cy = w.y1 + uy * closedDist;
 
-        // 2. Вектор от петли к закрытому положению
-        const vx = cx - hx;
-        const vy = cy - hy;
-        
-        // 3. Угол этого вектора
+        const vx = cx - hx, vy = cy - hy;
         const baseAngle = Math.atan2(vy, vx);
         
-        // 4. Угол открытия (в зависимости от swingLeft)
-        const openAngle = baseAngle + (d.swingLeft ? -Math.PI/2 : Math.PI/2);
-
+        let openAngle = baseAngle + (d.swingLeft ? -Math.PI/2 : Math.PI/2);
+        
         ctx.save();
         ctx.translate(hx * view.zoom + view.panX, hy * view.zoom + view.panY);
         
-        // Полотно двери
+        // Вычисляем кратчайший путь для Canvas API
+        let diff = openAngle - baseAngle;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        while (diff < -Math.PI) diff += 2 * Math.PI;
+        const anticlockwise = diff < 0;
+
+        // Сектор заливки (ровно 90 градусов)
         ctx.beginPath();
         ctx.moveTo(0, 0);
+        ctx.arc(0, 0, d.width * view.zoom, baseAngle, openAngle, anticlockwise);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(77,171,247,0.15)';
+        ctx.fill();
+
+        // Полотно (дверь)
+        ctx.beginPath(); ctx.moveTo(0, 0); 
         ctx.lineTo(Math.cos(openAngle) * d.width * view.zoom, Math.sin(openAngle) * d.width * view.zoom);
         ctx.strokeStyle = '#495057'; ctx.lineWidth = 2.5; ctx.stroke();
 
-        // Дуга (от закрытого к открытому)
-        ctx.beginPath();
-        ctx.arc(0, 0, d.width * view.zoom, baseAngle, openAngle, d.swingLeft);
-        ctx.strokeStyle = 'rgba(73,80,87,0.4)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
+        // Дуга (пунктир)
+        ctx.beginPath(); ctx.arc(0, 0, d.width * view.zoom, baseAngle, openAngle, anticlockwise);
+        ctx.strokeStyle = 'rgba(73,80,87,0.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
+        
+        // Текст "90°"
+        const midAngle = baseAngle + diff / 2;
+        const textX = Math.cos(midAngle) * (d.width * 0.6) * view.zoom;
+        const textY = Math.sin(midAngle) * (d.width * 0.6) * view.zoom;
+        ctx.fillStyle = '#4dabf7';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('90°', textX, textY);
+
+        // Точка петли
+        ctx.beginPath(); ctx.arc(0,0, 3, 0, Math.PI*2); ctx.fillStyle = '#495057'; ctx.fill();
         ctx.restore();
     });
 
-    // Окна
     state.windows.forEach(v => {
         const w = state.walls.find(x => x.id === v.wallId); if(!w) return;
         const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -354,7 +499,6 @@ function render() {
         ctx.strokeStyle = '#4dabf7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-v.width * view.zoom / 2, 0); ctx.lineTo(v.width * view.zoom / 2, 0); ctx.stroke(); ctx.restore();
     });
 
-    // Мебель
     state.furniture.forEach(f => {
         ctx.save(); ctx.translate(f.x * view.zoom + view.panX, f.y * view.zoom + view.panY); ctx.rotate(f.rotation); ctx.scale(view.zoom, view.zoom);
         ctx.fillStyle = f.color || '#adb5bd'; ctx.strokeStyle = '#343a40'; ctx.lineWidth = 1 / view.zoom;
@@ -362,7 +506,6 @@ function render() {
         ctx.restore();
     });
 
-    // Размеры
     if (showDims) {
         state.walls.forEach(w => {
             const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -374,18 +517,6 @@ function render() {
             const p2 = { x: w.x2 + perp.x * offset, y: w.y2 + perp.y * offset };
             drawDimSegment(p1, p2, len / 100, selected && selected.type === 'wall' && selected.id === w.id ? '#4dabf7' : '#adb5bd');
         });
-        if (selected && selected.type === 'furniture') {
-            const f = state.furniture.find(x => x.id === selected.id);
-            if (f) {
-                const cx = f.x * view.zoom + view.panX, cy = f.y * view.zoom + view.panY;
-                const hw = (f.w / 2) * view.zoom, hd = (f.d / 2) * view.zoom;
-                ctx.save(); ctx.translate(cx, cy); ctx.rotate(f.rotation);
-                ctx.fillStyle = '#4dabf7'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(f.w + ' см', 0, -hd - 15);
-                ctx.fillText(f.d + ' см', hw + 15, 0); 
-                ctx.restore();
-            }
-        }
     }
 
     if (wallChain) {
@@ -397,7 +528,9 @@ function render() {
             if (e.isSnapped) { ctx.beginPath(); ctx.arc(e.x * view.zoom + view.panX, e.y * view.zoom + view.panY, 6, 0, Math.PI * 2); ctx.fillStyle = '#40c057'; ctx.fill(); }
         }
     }
-    const sb = document.getElementById('status-bar'); if(sb) sb.innerHTML = `<b>${typeof tool === 'object' ? 'Мебель' : tool}</b>`;
+    
+    const sb = document.getElementById('status-bar'); 
+    if(sb) sb.innerHTML = `<span><b>${typeof tool === 'object' ? 'Мебель' : tool}</b></span> <span class="total-area">Общая площадь: ${totalArea.toFixed(2)} м²</span>`;
 }
 
 const mouse = { sx: 0, sy: 0, wx: 0, wy: 0 };
@@ -410,23 +543,12 @@ canvas.addEventListener('mousedown', e => {
 
     if (tool === 'select') {
         let hit = null;
-        for (let i = state.furniture.length - 1; i >= 0; i--) {
-            const f = state.furniture[i]; const dx = w.x - f.x, dy = w.y - f.y; const c = Math.cos(-f.rotation), s = Math.sin(-f.rotation); const lx = dx * c - dy * s, ly = dx * s + dy * c;
-            if (Math.abs(lx) <= f.w / 2 && Math.abs(ly) <= f.d / 2) { hit = { type: 'furniture', id: f.id }; dragMode = 'furniture'; dragState = { furniture: f, startW: { x: w.x, y: w.y }, startPos: { x: f.x, y: f.y } }; break; }
-        }
-        if(!hit) {
-            for (let i = state.walls.length - 1; i >= 0; i--) {
-                const wl = state.walls[i]; if (distToSegment(w.x, w.y, wl.x1, wl.y1, wl.x2, wl.y2) < wl.thickness / 2 + 3) { hit = { type: 'wall', id: wl.id }; dragMode = 'wall'; dragState = { wall: wl, startWall: { x1: wl.x1, y1: wl.y1, x2: wl.x2, y2: wl.y2 }, startW: { x: w.x, y: w.y } }; break; }
-            }
-        }
-        if (!hit) {
-            for (const d of state.doors) {
-                const wl = state.walls.find(x => x.id === d.wallId); if(!wl) continue;
-                const len = Math.hypot(wl.x2 - wl.x1, wl.y2 - wl.y1);
-                const ux = (wl.x2 - wl.x1) / len, uy = (wl.y2 - wl.y1) / len;
-                const px = wl.x1 + ux * d.distFromStart, py = wl.y1 + uy * d.distFromStart;
-                if (Math.hypot(w.x - px, w.y - py) < d.width / 2 + 4) { hit = { type: 'door', id: d.id }; break; }
-            }
+        for (const d of state.doors) {
+            const wl = state.walls.find(x => x.id === d.wallId); if(!wl) continue;
+            const len = Math.hypot(wl.x2 - wl.x1, wl.y2 - wl.y1);
+            const ux = (wl.x2 - wl.x1) / len, uy = (wl.y2 - wl.y1) / len;
+            const px = wl.x1 + ux * d.distFromStart, py = wl.y1 + uy * d.distFromStart;
+            if (Math.hypot(w.x - px, w.y - py) < d.width / 2 + 15) { hit = { type: 'door', id: d.id }; dragMode = 'door'; dragState = { door: d, wall: wl }; break; }
         }
         if (!hit) {
             for (const v of state.windows) {
@@ -434,10 +556,22 @@ canvas.addEventListener('mousedown', e => {
                 const len = Math.hypot(wl.x2 - wl.x1, wl.y2 - wl.y1);
                 const ux = (wl.x2 - wl.x1) / len, uy = (wl.y2 - wl.y1) / len;
                 const px = wl.x1 + ux * v.distFromStart, py = wl.y1 + uy * v.distFromStart;
-                if (Math.hypot(w.x - px, w.y - py) < v.width / 2 + 4) { hit = { type: 'window', id: v.id }; break; }
+                if (Math.hypot(w.x - px, w.y - py) < v.width / 2 + 15) { hit = { type: 'window', id: v.id }; dragMode = 'window'; dragState = { window: v, wall: wl }; break; }
+            }
+        }
+        if (!hit) {
+            for (let i = state.furniture.length - 1; i >= 0; i--) {
+                const f = state.furniture[i]; const dx = w.x - f.x, dy = w.y - f.y; const c = Math.cos(-f.rotation), s = Math.sin(-f.rotation); const lx = dx * c - dy * s, ly = dx * s + dy * c;
+                if (Math.abs(lx) <= f.w / 2 && Math.abs(ly) <= f.d / 2) { hit = { type: 'furniture', id: f.id }; dragMode = 'furniture'; dragState = { furniture: f, startW: { x: w.x, y: w.y }, startPos: { x: f.x, y: f.y } }; break; }
+            }
+        }
+        if (!hit) {
+            for (let i = state.walls.length - 1; i >= 0; i--) {
+                const wl = state.walls[i]; if (distToSegment(w.x, w.y, wl.x1, wl.y1, wl.x2, wl.y2) < wl.thickness / 2 + 3) { hit = { type: 'wall', id: wl.id }; dragMode = 'wall'; dragState = { wall: wl, startWall: { x1: wl.x1, y1: wl.y1, x2: wl.x2, y2: wl.y2 }, startW: { x: w.x, y: w.y } }; break; }
             }
         }
         selected = hit;
+        document.getElementById('btn-delete').disabled = !selected;
         refreshProperties(); render(); return;
     }
 
@@ -479,8 +613,21 @@ canvas.addEventListener('mousemove', e => {
     const rect = canvas.getBoundingClientRect(); const sx = e.clientX - rect.left, sy = e.clientY - rect.top; const w = screenToWorld(sx, sy);
     mouse.wx = w.x; mouse.wy = w.y;
     if (panning) { view.panX = panStart.panX + (e.clientX - panStart.sx); view.panY = panStart.panY + (e.clientY - panStart.sy); render(); return; }
+    
     if (dragMode === 'wall' && dragState) { const sdx = Math.round((w.x - dragState.startW.x) / GRID) * GRID; const sdy = Math.round((w.y - dragState.startW.y) / GRID) * GRID; dragState.wall.x1 = dragState.startWall.x1 + sdx; dragState.wall.y1 = dragState.startWall.y1 + sdy; dragState.wall.x2 = dragState.startWall.x2 + sdx; dragState.wall.y2 = dragState.startWall.y2 + sdy; render(); return; }
     if (dragMode === 'furniture' && dragState) { dragState.furniture.x = snapGrid(dragState.startPos.x + (w.x - dragState.startW.x)); dragState.furniture.y = snapGrid(dragState.startPos.y + (w.y - dragState.startW.y)); render(); return; }
+    
+    if ((dragMode === 'door' || dragMode === 'window') && dragState) {
+        const wall = dragState.wall;
+        const len = Math.hypot(wall.x2 - wall.x1, wall.y2 - wall.y1);
+        const ux = (wall.x2 - wall.x1) / len, uy = (wall.y2 - wall.y1) / len;
+        const proj = (w.x - wall.x1) * ux + (w.y - wall.y1) * uy;
+        
+        const obj = dragMode === 'door' ? dragState.door : dragState.window;
+        obj.distFromStart = Math.max(obj.width / 2 + 5, Math.min(len - obj.width / 2 - 5, proj));
+        render(); return;
+    }
+
     if (wallChain) { const snapped = findSnapTarget(w.x, w.y); wallChain.draftEnd = computeWallEnd(wallChain.lastPoint, snapped); }
     render();
 });
@@ -488,17 +635,14 @@ canvas.addEventListener('mousemove', e => {
 window.addEventListener('mouseup', () => { if (panning) panning = false; if (dragMode) { commit(); dragMode = null; dragState = null; } });
 canvas.addEventListener('wheel', e => { e.preventDefault(); const rect = canvas.getBoundingClientRect(); const sx = e.clientX - rect.left, sy = e.clientY - rect.top; const before = screenToWorld(sx, sy); view.zoom = Math.max(0.1, Math.min(5, view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); const after = screenToWorld(sx, sy); view.panX += (after.x - before.x) * view.zoom; view.panY += (after.y - before.y) * view.zoom; render(); }, { passive: false });
 
-// SVG-иконки для свойств
 function swingSvg(d, isStart, isLeft) {
     const active = (d.hingeAtStart === isStart && d.swingLeft === isLeft);
     const cls = active ? 'swing-btn active' : 'swing-btn';
-    
     let hingeX, hingeY, openX, openY, arcPath;
     if (isStart && isLeft) { hingeX = 10; hingeY = 20; openX = 10; openY = 5; arcPath = "M 25 20 A 15 15 0 0 1 10 5"; }
     else if (isStart && !isLeft) { hingeX = 10; hingeY = 20; openX = 10; openY = 35; arcPath = "M 25 20 A 15 15 0 0 0 10 35"; }
-    else if (!isStart && isLeft) { hingeX = 30; hingeY = 20; openX = 30; openY = 5; arcPath = "M 15 20 A 15 15 0 0 0 30 5"; }
-    else { hingeX = 30; hingeY = 20; openX = 30; openY = 35; arcPath = "M 15 20 A 15 15 0 0 1 30 35"; }
-
+    else if (!isStart && isLeft) { hingeX = 30; hingeY = 20; openX = 30; openY = 5; arcPath = "M 15 20 A 15 15 0 0 1 30 5"; }
+    else { hingeX = 30; hingeY = 20; openX = 30; openY = 35; arcPath = "M 15 20 A 15 15 0 0 0 30 35"; }
     return `<div class="${cls}" data-hinge="${isStart}" data-swing="${isLeft}">
         <svg viewBox="0 0 40 40" width="50" height="50">
             <line x1="5" y1="20" x2="35" y2="20" stroke="#e9ecef" stroke-width="4" stroke-linecap="round"/>
@@ -536,14 +680,23 @@ function refreshProperties() {
         body.innerHTML = `
             <div class="prop-group"><div class="prop-label">Ширина (см)</div><input type="number" id="p-f-w" class="prop-input" value="${f.w}"></div>
             <div class="prop-group"><div class="prop-label">Глубина (см)</div><input type="number" id="p-f-d" class="prop-input" value="${f.d}"></div>
+            <div class="prop-group"><div class="prop-label">Поворот (°)</div><input type="number" id="p-f-rot" class="prop-input" value="${Math.round(f.rotation * 180 / Math.PI)}"></div>
         `; 
         document.getElementById('p-f-w').oninput = (e) => { f.w = parseInt(e.target.value); render(); }; 
         document.getElementById('p-f-d').oninput = (e) => { f.d = parseInt(e.target.value); render(); }; 
+        document.getElementById('p-f-rot').oninput = (e) => { f.rotation = parseFloat(e.target.value) * Math.PI / 180; render(); if (view.mode==='3d') update3DScene(); }; 
     }
     else if (selected.type === 'door') { 
         const d = state.doors.find(x => x.id === selected.id); 
+        const w = state.walls.find(x => x.id === d.wallId);
+        const wallLen = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+        const leftDist = d.distFromStart - d.width / 2;
+        const rightDist = wallLen - (d.distFromStart + d.width / 2);
+
         body.innerHTML = `
-            <div class="prop-group"><div class="prop-label">Ширина (см)</div><input type="number" id="p-d-w" class="prop-input" value="${d.width}"></div>
+            <div class="prop-group"><div class="prop-label">Ширина проема (см)</div><input type="number" id="p-d-w" class="prop-input" value="${d.width}"></div>
+            <div class="prop-group"><div class="prop-label">От левого края (см)</div><input type="number" id="p-d-left" class="prop-input" value="${leftDist.toFixed(1)}"></div>
+            <div class="prop-group"><div class="prop-label">От правого края (см)</div><input type="number" id="p-d-right" class="prop-input" value="${rightDist.toFixed(1)}"></div>
             <div class="prop-group">
                 <div class="prop-label">Направление открывания</div>
                 <div class="swing-grid">
@@ -555,6 +708,14 @@ function refreshProperties() {
             </div>
         `; 
         document.getElementById('p-d-w').oninput = (e) => { d.width = parseInt(e.target.value); render(); }; 
+        document.getElementById('p-d-left').oninput = (e) => { 
+            d.distFromStart = parseFloat(e.target.value) + d.width/2; 
+            render(); 
+        }; 
+        document.getElementById('p-d-right').oninput = (e) => { 
+            d.distFromStart = wallLen - parseFloat(e.target.value) - d.width/2; 
+            render(); 
+        }; 
         
         body.querySelectorAll('.swing-btn').forEach(btn => {
             btn.onclick = () => {
@@ -566,14 +727,23 @@ function refreshProperties() {
     }
     else if (selected.type === 'window') { 
         const v = state.windows.find(x => x.id === selected.id); 
-        body.innerHTML = `<div class="prop-group"><div class="prop-label">Ширина (см)</div><input type="number" id="p-win-w" class="prop-input" value="${v.width}"></div>`; 
+        const w = state.walls.find(x => x.id === v.wallId);
+        const wallLen = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+        const leftDist = v.distFromStart - v.width / 2;
+        const rightDist = wallLen - (v.distFromStart + v.width / 2);
+
+        body.innerHTML = `
+            <div class="prop-group"><div class="prop-label">Ширина (см)</div><input type="number" id="p-win-w" class="prop-input" value="${v.width}"></div>
+            <div class="prop-group"><div class="prop-label">От левого края (см)</div><input type="number" id="p-win-left" class="prop-input" value="${leftDist.toFixed(1)}"></div>
+            <div class="prop-group"><div class="prop-label">От правого края (см)</div><input type="number" id="p-win-right" class="prop-input" value="${rightDist.toFixed(1)}"></div>
+        `; 
         document.getElementById('p-win-w').oninput = (e) => { v.width = parseInt(e.target.value); render(); }; 
+        document.getElementById('p-win-left').oninput = (e) => { v.distFromStart = parseFloat(e.target.value) + v.width/2; render(); }; 
+        document.getElementById('p-win-right').oninput = (e) => { v.distFromStart = wallLen - parseFloat(e.target.value) - v.width/2; render(); }; 
     }
 }
 
-// ==========================================
-// 3D ЛОГИКА С АНИМАЦИЕЙ
-// ==========================================
+// === 3D ЛОГИКА ===
 function initThreeJS() {
     if (three.scene) return; 
     const container = document.getElementById('canvas-3d-container');
@@ -601,48 +771,147 @@ function initThreeJS() {
     three.group = new THREE.Group(); 
     three.scene.add(three.group); 
     three.clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 120);
-    
+    three.floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
     raycaster = new THREE.Raycaster();
     mouse3D = new THREE.Vector2();
-    
-    three.renderer.domElement.addEventListener('click', (e) => {
+
+    // === ВЗАИМОДЕЙСТВИЕ В 3D (Клик и Перетаскивание через capture) ===
+    three.renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        three.clickStart = { x: e.clientX, y: e.clientY };
+        
         const rect = three.renderer.domElement.getBoundingClientRect();
         mouse3D.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         mouse3D.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
         raycaster.setFromCamera(mouse3D, three.camera);
-        const intersects = raycaster.intersectObjects(three.group.children, true);
 
+        const intersects = raycaster.intersectObjects(three.group.children, true);
         for (let i = 0; i < intersects.length; i++) {
             let obj = intersects[i].object;
-            // Поднимаемся по иерархии, чтобы найти дверь
             while (obj.parent && obj.parent !== three.group) {
-                if (obj.userData && obj.userData.isDoor) break;
+                if (obj.userData && (obj.userData.isDoor || obj.userData.type)) break;
                 obj = obj.parent;
             }
-            if (obj.userData && obj.userData.isDoor) {
-                const doorId = obj.userData.doorId;
-                const door = state.doors.find(d => d.id === doorId);
-                if (door) {
-                    door.open3D = !door.open3D;
-                    // Меняем цель анимации
-                    const animData = three.animatedDoors.find(ad => ad.id === doorId);
-                    if(animData) animData.target = door.open3D ? animData.openAngle : animData.baseAngle;
-                }
-                break;
+            if (obj.userData && obj.userData.type === 'furniture') {
+                selected = { type: 'furniture', id: obj.userData.id };
+                document.getElementById('btn-delete').disabled = false;
+                refreshProperties();
+                three.isDragging3D = true;
+                three.draggedObj3D = obj.userData;
+                three.controls.enabled = false;
+                e.stopPropagation(); // Блокируем OrbitControls
+                return;
             }
         }
-    });
+    }, true);
+
+    three.renderer.domElement.addEventListener('pointermove', (e) => {
+        if (!three.isDragging3D || !three.draggedObj3D) return;
+        const rect = three.renderer.domElement.getBoundingClientRect();
+        mouse3D.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse3D.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse3D, three.camera);
+        const target = new THREE.Vector3();
+        
+        if (raycaster.ray.intersectPlane(three.floorPlane, target)) {
+            const f = state.furniture.find(f => f.id === three.draggedObj3D.id);
+            if (f) {
+                f.x = snapGrid(target.x);
+                f.y = snapGrid(target.z);
+                
+                const mesh = three.group.children.find(c => c.userData.id === f.id);
+                if (mesh) {
+                    mesh.position.set(f.x, (f.elevation || 0) + (f.height || 100) / 2, f.y);
+                    const edges = mesh.children.find(c => c.type === 'LineSegments');
+                    if (edges) edges.position.copy(mesh.position);
+                }
+            }
+        }
+        e.stopPropagation();
+    }, true);
+
+    three.renderer.domElement.addEventListener('pointerup', (e) => {
+        if (e.button !== 0) return;
+        const dist = three.clickStart ? Math.hypot(e.clientX - three.clickStart.x, e.clientY - three.clickStart.y) : 0;
+        three.clickStart = null;
+
+        if (three.isDragging3D) {
+            three.isDragging3D = false;
+            three.draggedObj3D = null;
+            three.controls.enabled = true;
+            commit();
+            e.stopPropagation();
+            return;
+        }
+
+        if (dist < 5) {
+            const rect = three.renderer.domElement.getBoundingClientRect();
+            mouse3D.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse3D.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse3D, three.camera);
+
+            const intersects = raycaster.intersectObjects(three.group.children, true);
+            for (let i = 0; i < intersects.length; i++) {
+                let obj = intersects[i].object;
+                while (obj.parent && obj.parent !== three.group) {
+                    if (obj.userData && (obj.userData.isDoor || obj.userData.type)) break;
+                    obj = obj.parent;
+                }
+                
+                if (obj.userData && obj.userData.isDoor) {
+                    const doorId = obj.userData.doorId;
+                    const door = state.doors.find(d => d.id === doorId);
+                    if (door) {
+                        door.open3D = !door.open3D;
+                        const animData = three.animatedDoors.find(ad => ad.id === doorId);
+                        if(animData) animData.target = door.open3D ? animData.openAngle : animData.baseAngle;
+                    }
+                    e.stopPropagation();
+                    return;
+                } else if (obj.userData && obj.userData.type === 'furniture') {
+                    selected = { type: 'furniture', id: obj.userData.id };
+                    document.getElementById('btn-delete').disabled = false;
+                    refreshProperties();
+                    e.stopPropagation();
+                    return;
+                }
+            }
+
+            if (tool === 'wall') {
+                const target = new THREE.Vector3();
+                if (raycaster.ray.intersectPlane(three.floorPlane, target)) {
+                    const wx = snapGrid(target.x);
+                    const wy = snapGrid(target.z);
+
+                    if (!wallChain) { wallChain = { lastPoint: { x: wx, y: wy }, draftEnd: null }; }
+                    else {
+                        if (Math.hypot(wx - wallChain.lastPoint.x, wy - wallChain.lastPoint.y) > 5) {
+                            state.walls.push({ id: Date.now(), x1: wallChain.lastPoint.x, y1: wallChain.lastPoint.y, x2: wx, y2: wy, thickness: defaultWallThk });
+                            commit(); wallChain = null; update3DScene();
+                        }
+                    }
+                }
+            } 
+            else if (typeof tool === 'object' && tool.type === 'furniture') {
+                const target = new THREE.Vector3();
+                if (raycaster.ray.intersectPlane(three.floorPlane, target)) {
+                    state.furniture.push({ id: Date.now(), type: tool.data.id, x: snapGrid(target.x), y: snapGrid(target.z), rotation: 0, w: tool.data.w, d: tool.data.d, height: tool.data.height, elevation: tool.data.elevation, color: tool.data.color });
+                    tool = 'select'; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active')); document.querySelector('[data-tool="select"]').classList.add('active');
+                    commit(); update3DScene();
+                }
+            }
+        }
+    }, true);
 
     function animate() { 
         requestAnimationFrame(animate); 
         
-        // Анимация дверей
         three.animatedDoors.forEach(ad => {
             if (ad.pivot) {
                 const diff = ad.target - ad.pivot.rotation.y;
                 if (Math.abs(diff) > 0.001) {
-                    ad.pivot.rotation.y += diff * 0.15; // Плавное замедление
+                    ad.pivot.rotation.y += diff * 0.15;
                 } else {
                     ad.pivot.rotation.y = ad.target;
                 }
@@ -657,15 +926,11 @@ function initThreeJS() {
 
 function update3DScene() {
     if (!three.scene) return;
-    three.animatedDoors = []; // Сбрасываем анимации
+    three.animatedDoors = [];
     while(three.group.children.length > 0) { const c = three.group.children.pop(); c.traverse(m => { if(m.geometry) m.geometry.dispose(); if(m.material) m.material.dispose(); }); }
     
-    const floorCanvas = document.createElement('canvas'); floorCanvas.width = 256; floorCanvas.height = 256;
-    const fctx = floorCanvas.getContext('2d'); fctx.fillStyle = '#e9ecef'; fctx.fillRect(0, 0, 256, 256); fctx.strokeStyle = '#ced4da'; fctx.lineWidth = 2;
-    for(let i=0; i<=256; i+=64) { fctx.beginPath(); fctx.moveTo(i,0); fctx.lineTo(i,256); fctx.stroke(); for(let j=(i/64)%2===0?0:64; j<=256; j+=128) { fctx.beginPath(); fctx.moveTo(i,j); fctx.lineTo(i+64,j); fctx.stroke(); } }
-    const tex = new THREE.CanvasTexture(floorCanvas); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4,4);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.9, clippingPlanes: three.isCutaway ? [three.clipPlane] : [] });
 
-    // Стены
     state.walls.forEach(w => {
         const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1); if (len < 1) return;
         const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1); const ux = Math.cos(ang), uy = Math.sin(ang);
@@ -683,40 +948,43 @@ function update3DScene() {
             
             boxes.forEach(box => {
                 const segLen = b - a; const geom = new THREE.BoxGeometry(segLen, box.z2 - box.z1, w.thickness);
-                const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.9 })); mesh.castShadow = true; mesh.receiveShadow = true;
+                const mesh = new THREE.Mesh(geom, wallMat); mesh.castShadow = true; mesh.receiveShadow = true;
                 mesh.position.set(w.x1 + ux * (a + segLen / 2), box.z1 + (box.z2 - box.z1) / 2, w.y1 + uy * (a + segLen / 2)); mesh.rotation.y = -ang; three.group.add(mesh);
                 const edges = new THREE.EdgesGeometry(geom); const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xadb5bd })); line.position.copy(mesh.position); line.rotation.copy(mesh.rotation); three.group.add(line);
             });
         }
     });
 
-    // 3D Двери (с анимацией)
+    // ДВЕРИ 3D
     state.doors.forEach(d => {
         const w = state.walls.find(x => x.id === d.wallId); if (!w) return;
-        const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
-        const ux = Math.cos(ang), uy = Math.sin(ang);
         
         const hSign = d.hingeAtStart ? -1 : 1;
         const hingeDist = d.distFromStart + hSign * (d.width / 2);
-        const hingeX = w.x1 + ux * hingeDist;
-        const hingeY = w.y1 + uy * hingeDist;
+        const hx = w.x1 + (w.x2 - w.x1) / Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * hingeDist;
+        const hy = w.y1 + (w.y2 - w.y1) / Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * hingeDist;
+
+        const closedDist = d.distFromStart - hSign * (d.width / 2);
+        const cx = w.x1 + (w.x2 - w.x1) / Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * closedDist;
+        const cy = w.y1 + (w.y2 - w.y1) / Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * closedDist;
+
+        const vx = cx - hx, vy = cy - hy;
+        
+        // В 3D ось Y инвертирована относительно 2D, поэтому берем минус
+        const baseAngle3D = -Math.atan2(vy, vx);
+        const openAngle3D = baseAngle3D + (d.swingLeft ? Math.PI/2 : -Math.PI/2);
 
         const pivot = new THREE.Group();
-        pivot.position.set(hingeX, 0, hingeY);
+        pivot.position.set(hx, 0, hy);
         three.group.add(pivot);
 
         const geom = new THREE.BoxGeometry(d.width, 210, 4);
-        // Смещаем дверь так, чтобы ее край был в центре пивота
-        geom.translate(hSign * -d.width / 2, 105, 0); 
+        // Смещаем дверь по толщине стены, чтобы она не была внутри стены
+        geom.translate(hSign * (-d.width / 2), 105, w.thickness / 2 + 2); 
 
         const mat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.7 });
-        const mesh = new THREE.Mesh(geom, mat);
-        mesh.castShadow = true;
-        
-        // Привязываем ID
-        mesh.userData.isDoor = true;
-        mesh.userData.doorId = d.id;
-        
+        const mesh = new THREE.Mesh(geom, mat); mesh.castShadow = true;
+        mesh.userData.isDoor = true; mesh.userData.doorId = d.id;
         pivot.add(mesh);
         
         const edges = new THREE.EdgesGeometry(geom);
@@ -724,34 +992,23 @@ function update3DScene() {
         line.userData.isDoor = true; line.userData.doorId = d.id;
         pivot.add(line);
 
-        // Вычисляем углы для анимации (ось Y в Three.js инвертирована относительно 2D)
-        // Базовый угол (закрыто)
-        const baseAngle = -ang + (d.hingeAtStart ? 0 : Math.PI);
-        
-        // Угол открытия (90 градусов)
-        const openAngle = baseAngle + (d.swingLeft ? Math.PI/2 : -Math.PI/2);
-        
-        // Начальное положение
         const isOpen = d.open3D === true;
-        pivot.rotation.y = isOpen ? openAngle : baseAngle;
+        pivot.rotation.y = isOpen ? openAngle3D : baseAngle3D;
 
-        three.animatedDoors.push({
-            id: d.id,
-            pivot: pivot,
-            baseAngle: baseAngle,
-            openAngle: openAngle,
-            target: isOpen ? openAngle : baseAngle
-        });
+        three.animatedDoors.push({ id: d.id, pivot: pivot, baseAngle: baseAngle3D, openAngle: openAngle3D, target: isOpen ? openAngle3D : baseAngle3D });
     });
 
-    // Мебель
     state.furniture.forEach(f => {
-        const geom = new THREE.BoxGeometry(f.w, f.height || 100, f.d); const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: new THREE.Color(f.color || '#adb5bd'), roughness: 0.6 }));
-        mesh.position.set(f.x, (f.elevation || 0) + (f.height || 100) / 2, f.y); mesh.rotation.y = -f.rotation; mesh.castShadow = true; mesh.receiveShadow = true; three.group.add(mesh);
+        const geom = new THREE.BoxGeometry(f.w, f.height || 100, f.d); 
+        const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: new THREE.Color(f.color || '#adb5bd'), roughness: 0.6 }));
+        mesh.position.set(f.x, (f.elevation || 0) + (f.height || 100) / 2, f.y); mesh.rotation.y = -f.rotation; mesh.castShadow = true; mesh.receiveShadow = true; 
+        
+        mesh.userData.type = 'furniture'; mesh.userData.id = f.id;
+        three.group.add(mesh);
+        
         const edges = new THREE.EdgesGeometry(geom); const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x495057 })); line.position.copy(mesh.position); line.rotation.copy(mesh.rotation); three.group.add(line);
     });
 
-    // Автофокус
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity; 
     state.walls.forEach(w => { minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2); });
     if (minX !== Infinity && three.camera.position.y === 0) { 
