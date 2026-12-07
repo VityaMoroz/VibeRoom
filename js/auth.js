@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const screenAuth = document.getElementById('screen-auth');
   const screenDash = document.getElementById('screen-dashboard');
   const card = document.getElementById('authCard');
+  const modalDb = document.getElementById('modal-db');
+  const dbList = document.getElementById('db-list');
   
   let currentUser = JSON.parse(localStorage.getItem('fp_currentUser'));
 
@@ -21,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('toRegister').onclick = () => setAuthMode(true);
   document.getElementById('toLogin').onclick = () => setAuthMode(false);
 
-  // Генерируем стабильный ID на основе email
   function loginUser(name, email) {
     let users = JSON.parse(localStorage.getItem('fp_users') || '{}');
     let hash = 0;
@@ -65,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let projects = JSON.parse(localStorage.getItem('fp_projects_' + currentUser.id) || '[]');
     
     if (projects.length === 0) {
-      grid.innerHTML = '<p style="color: var(--muted); font-size: 16px;">У вас пока нет проектов. Создайте первый!</p>';
+      grid.innerHTML = '<p style="color: var(--muted); font-size: 16px; grid-column: 1/-1;">У вас пока нет проектов. Создайте первый!</p>';
       return;
     }
 
@@ -77,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       card.innerHTML = `
         <div style="font-size: 32px; margin-bottom: 10px;">🏠</div>
-        <h3 style="margin-bottom: 8px; font-size: 18px;">${p.name}</h3>
+        <h3 style="margin-bottom: 8px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</h3>
         <p style="color: var(--muted); font-size: 12px;">${new Date(p.lastModified).toLocaleDateString()}</p>
         <button class="delete-btn" style="position: absolute; top: 16px; right: 16px; background: none; border: none; cursor: pointer; font-size: 16px; color: #fa5252;">✕</button>
       `;
@@ -105,6 +106,60 @@ document.addEventListener('DOMContentLoaded', () => {
     let projects = JSON.parse(localStorage.getItem('fp_projects_' + currentUser.id) || '[]');
     projects.push({ id: newId, name: 'Проект ' + (projects.length + 1), lastModified: Date.now() });
     localStorage.setItem('fp_projects_' + currentUser.id, JSON.stringify(projects));
+    window.location.href = `app.html?id=${newId}`;
+  };
+
+  // БАЗА ПРОЕКТОВ
+  document.getElementById('btn-open-db').onclick = () => {
+    modalDb.classList.add('active');
+    dbList.innerHTML = '';
+    let publicProjects = JSON.parse(localStorage.getItem('fp_public_projects') || '[]');
+    
+    if (publicProjects.length === 0) {
+      dbList.innerHTML = '<p style="color: var(--muted);">База проектов пока пуста.</p>';
+      return;
+    }
+
+    publicProjects.forEach(p => {
+      const div = document.createElement('div');
+      div.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border-app); border-radius: 8px;';
+      div.innerHTML = `
+        <div>
+          <div style="font-weight: 600;">${p.name}</div>
+          <div style="font-size: 12px; color: var(--muted);">Автор: ${p.author}</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" onclick="downloadPublicProject('${p.id}')">⬇ Скачать</button>
+          <button class="btn-primary" onclick="openPublicProject('${p.id}')">Открыть</button>
+        </div>
+      `;
+      dbList.appendChild(div);
+    });
+  };
+
+  window.downloadPublicProject = (id) => {
+    let publicProjects = JSON.parse(localStorage.getItem('fp_public_projects') || '[]');
+    const p = publicProjects.find(x => x.id === id);
+    if (!p) return;
+    const blob = new Blob([JSON.stringify(p.data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = p.name + '.json';
+    a.click();
+  };
+
+  window.openPublicProject = (id) => {
+    let publicProjects = JSON.parse(localStorage.getItem('fp_public_projects') || '[]');
+    const p = publicProjects.find(x => x.id === id);
+    if (!p) return;
+    
+    const newId = 'proj_' + Date.now();
+    localStorage.setItem('fp_proj_' + newId, JSON.stringify(p.data));
+    
+    let projects = JSON.parse(localStorage.getItem('fp_projects_' + currentUser.id) || '[]');
+    projects.push({ id: newId, name: p.name + ' (копия)', lastModified: Date.now() });
+    localStorage.setItem('fp_projects_' + currentUser.id, JSON.stringify(projects));
+    
     window.location.href = `app.html?id=${newId}`;
   };
 
